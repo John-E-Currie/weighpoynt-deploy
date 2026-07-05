@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-08-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "mspOfferName": { "type": "string", "defaultValue": "WeighPoynt Cloud Governance (Read-Only)" },
+    "mspOfferDescription": { "type": "string", "defaultValue": "Read-only (Reader) delegated access used only to generate the WeighPoynt governance assessment. No write or remediation access is granted. You can remove this access at any time from Service providers." },
+    "managedByTenantId": { "type": "string", "defaultValue": "704adce7-6fb3-40b0-87d2-aa070c876ab3" },
+    "rbacArray": {
+      "type": "array",
+      "defaultValue": [
+        { "principalId": "38348ed7-0d59-446f-ad2e-412f6d76c5f3", "principalIdDisplayName": "WeighPoynt Governance Scanner (Read-Only)", "roleDefinitionId": "acdd72a7-3385-48ef-bd42-f606fba81ae7" },
+        { "principalId": "38348ed7-0d59-446f-ad2e-412f6d76c5f3", "principalIdDisplayName": "WeighPoynt Operators (Remove delegation)", "roleDefinitionId": "91c1777a-f3dc-4fae-b103-61d183457e46" }
+      ]
+    }
+  },
+  "variables": {
+    "mspRegistrationName": "[guid(parameters('mspOfferName'))]",
+    "mspAssignmentName": "[guid(parameters('mspOfferName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ManagedServices/registrationDefinitions",
+      "apiVersion": "2019-06-01",
+      "name": "[variables('mspRegistrationName')]",
+      "properties": {
+        "registrationDefinitionName": "[parameters('mspOfferName')]",
+        "description": "[parameters('mspOfferDescription')]",
+        "managedByTenantId": "[parameters('managedByTenantId')]",
+        "authorizations": "[parameters('rbacArray')]"
+      }
+    },
+    {
+      "type": "Microsoft.ManagedServices/registrationAssignments",
+      "apiVersion": "2019-06-01",
+      "name": "[variables('mspAssignmentName')]",
+      "dependsOn": [ "[resourceId('Microsoft.ManagedServices/registrationDefinitions/', variables('mspRegistrationName'))]" ],
+      "properties": {
+        "registrationDefinitionId": "[resourceId('Microsoft.ManagedServices/registrationDefinitions/', variables('mspRegistrationName'))]"
+      }
+    }
+  ],
+  "outputs": {
+    "mspOfferName": { "type": "string", "value": "[parameters('mspOfferName')]" },
+    "authorizations": { "type": "array", "value": "[parameters('rbacArray')]" }
+  }
+}
